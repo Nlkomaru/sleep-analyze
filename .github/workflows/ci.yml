@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Smoke test imports and compile
+        run: |
+          uv run python -m compileall -q src train
+          uv run python - <<'PY'
+          import boto3
+          import marimo
+          import matplotlib
+          import numpy
+          import optuna
+          import PIL
+          import timm
+          import torch
+          import torchvision
+          print(
+              "imports ok:",
+              torch.__version__,
+              torchvision.__version__,
+              PIL.__version__,
+              optuna.__version__,
+          )
+          PY

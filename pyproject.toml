@@ -35,3 +35,8 @@ torchvision = [
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
+
+[tool.ruff.lint]
+# Keep the rule set used before ruff 0.17 expanded its defaults (marimo cell
+# returns and generated notebooks are intentional).
+select = ["E4", "E7", "E9", "F"]
